@@ -1,17 +1,17 @@
-# RDS MCP Server
+# DB MCP Server
 
-A Model Context Protocol (MCP) server for AWS RDS database operations. Execute queries, introspect schemas, and manage data with built-in safety controls for PostgreSQL and MySQL databases.
+A Model Context Protocol (MCP) server for database operations. Execute queries, introspect schemas, and manage data for PostgreSQL and MySQL databases. Works with local databases, SSH tunnels, AWS RDS, RDS Proxy, and any compatible database.
 
 ## Features
 
-- **rds_list_instances** - List RDS database instances in your AWS account
-- **rds_test_connection** - Test database connectivity and get version info
-- **rds_execute_query** - Execute read-only SQL queries (SELECT, SHOW, DESCRIBE, EXPLAIN)
-- **rds_execute_write** - Execute write queries (INSERT/UPDATE only, DELETE blocked)
-- **rds_get_schema** - Get full database schema with tables, views, and columns
-- **rds_get_tables** - List tables and views with filtering options
-- **rds_get_columns** - Get column details for a specific table
-- **rds_sample_data** - Get sample rows from a table
+- **db_list_instances** - List RDS database instances (requires AWS credentials)
+- **db_test_connection** - Test database connectivity and get version info
+- **db_execute_query** - Execute read-only SQL queries (SELECT, SHOW, DESCRIBE, EXPLAIN)
+- **db_execute_write** - Execute write queries (INSERT/UPDATE only, DELETE blocked)
+- **db_get_schema** - Get full database schema with tables, views, and columns
+- **db_get_tables** - List tables and views with filtering options
+- **db_get_columns** - Get column details for a specific table
+- **db_sample_data** - Get sample rows from a table
 
 ## Installation
 
@@ -24,13 +24,16 @@ No installation required. Add directly to your config:
 ```json
 {
   "mcpServers": {
-    "rds": {
+    "db": {
       "command": "npx",
-      "args": ["-y", "github:nikhilchintawar/rds-mcp"],
+      "args": ["-y", "github:nikhilchintawar/db-mcp"],
       "env": {
-        "AWS_REGION": "us-east-1",
-        "AWS_PROFILE": "your-profile",
-        "RDS_SECRET_ARN": "arn:aws:secretsmanager:us-east-1:123456789012:secret:rds/mydb"
+        "DB_HOST": "localhost",
+        "DB_PORT": "5432",
+        "DB_NAME": "mydb",
+        "DB_USER": "postgres",
+        "DB_PASSWORD": "password",
+        "DB_ENGINE": "postgresql"
       }
     }
   }
@@ -42,13 +45,16 @@ No installation required. Add directly to your config:
 ```json
 {
   "mcpServers": {
-    "rds": {
+    "db": {
       "command": "npx",
-      "args": ["-y", "github:nikhilchintawar/rds-mcp"],
+      "args": ["-y", "github:nikhilchintawar/db-mcp"],
       "env": {
-        "AWS_REGION": "us-east-1",
-        "AWS_PROFILE": "your-profile",
-        "RDS_SECRET_ARN": "arn:aws:secretsmanager:us-east-1:123456789012:secret:rds/mydb"
+        "DB_HOST": "localhost",
+        "DB_PORT": "5432",
+        "DB_NAME": "mydb",
+        "DB_USER": "postgres",
+        "DB_PASSWORD": "password",
+        "DB_ENGINE": "postgresql"
       }
     }
   }
@@ -59,8 +65,8 @@ No installation required. Add directly to your config:
 
 ```bash
 # Clone the repository
-git clone https://github.com/nikhilchintawar/rds-mcp.git
-cd rds-mcp
+git clone https://github.com/nikhilchintawar/db-mcp.git
+cd db-mcp
 
 # Install dependencies
 npm install
@@ -74,18 +80,133 @@ Then add to your config:
 ```json
 {
   "mcpServers": {
-    "rds": {
+    "db": {
       "command": "node",
-      "args": ["/absolute/path/to/rds-mcp/build/index.js"],
+      "args": ["/absolute/path/to/db-mcp/build/index.js"],
+      "env": {
+        "DB_HOST": "localhost",
+        "DB_PORT": "5432",
+        "DB_NAME": "mydb",
+        "DB_USER": "postgres",
+        "DB_PASSWORD": "password",
+        "DB_ENGINE": "postgresql"
+      }
+    }
+  }
+}
+```
+
+## Configuration Examples
+
+### Local Database
+
+```json
+{
+  "mcpServers": {
+    "db": {
+      "command": "npx",
+      "args": ["-y", "github:nikhilchintawar/db-mcp"],
+      "env": {
+        "DB_HOST": "localhost",
+        "DB_PORT": "5432",
+        "DB_NAME": "mydb",
+        "DB_USER": "postgres",
+        "DB_PASSWORD": "password",
+        "DB_ENGINE": "postgresql",
+        "DB_SSL": "false"
+      }
+    }
+  }
+}
+```
+
+### SSH Tunnel
+
+First, establish your SSH tunnel:
+```bash
+ssh -L 5432:rds-endpoint.amazonaws.com:5432 bastion-host
+```
+
+Then configure:
+```json
+{
+  "mcpServers": {
+    "db": {
+      "command": "npx",
+      "args": ["-y", "github:nikhilchintawar/db-mcp"],
+      "env": {
+        "DB_HOST": "localhost",
+        "DB_PORT": "5432",
+        "DB_NAME": "mydb",
+        "DB_USER": "admin",
+        "DB_PASSWORD": "password",
+        "DB_ENGINE": "postgresql"
+      }
+    }
+  }
+}
+```
+
+### AWS RDS / RDS Proxy
+
+```json
+{
+  "mcpServers": {
+    "db": {
+      "command": "npx",
+      "args": ["-y", "github:nikhilchintawar/db-mcp"],
+      "env": {
+        "DB_HOST": "my-proxy.proxy-xxxx.us-east-1.rds.amazonaws.com",
+        "DB_PORT": "5432",
+        "DB_NAME": "mydb",
+        "DB_USER": "admin",
+        "DB_PASSWORD": "password",
+        "DB_ENGINE": "postgresql"
+      }
+    }
+  }
+}
+```
+
+### AWS RDS with Temporary Credentials (Read Replica)
+
+```json
+{
+  "mcpServers": {
+    "db": {
+      "command": "npx",
+      "args": ["-y", "github:nikhilchintawar/db-mcp"],
+      "env": {
+        "AWS_REGION": "eu-west-1",
+        "AWS_ACCESS_KEY_ID": "your-access-key",
+        "AWS_SECRET_ACCESS_KEY": "your-secret-key",
+        "AWS_SESSION_TOKEN": "your-session-token",
+        "DB_HOST": "my-proxy-readonly.proxy-xxxx.eu-west-1.rds.amazonaws.com",
+        "DB_PORT": "5432",
+        "DB_NAME": "mydb",
+        "DB_USER": "admin",
+        "DB_PASSWORD": "password",
+        "DB_ENGINE": "postgresql",
+        "DB_IS_READ_REPLICA": "true",
+        "DB_WRITE_MODE": "disabled"
+      }
+    }
+  }
+}
+```
+
+### AWS Secrets Manager
+
+```json
+{
+  "mcpServers": {
+    "db": {
+      "command": "npx",
+      "args": ["-y", "github:nikhilchintawar/db-mcp"],
       "env": {
         "AWS_REGION": "us-east-1",
         "AWS_PROFILE": "your-profile",
-        "RDS_DB_HOST": "mydb.xxx.rds.amazonaws.com",
-        "RDS_DB_PORT": "5432",
-        "RDS_DB_NAME": "mydb",
-        "RDS_DB_USER": "admin",
-        "RDS_DB_PASSWORD": "password",
-        "RDS_DB_ENGINE": "postgresql"
+        "DB_SECRET_ARN": "arn:aws:secretsmanager:us-east-1:123456789012:secret:mydb-AbCdEf"
       }
     }
   }
@@ -104,112 +225,58 @@ Then add to your config:
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `AWS_REGION` | Yes | AWS region (e.g., `us-east-1`) |
-| `RDS_SECRET_ARN` | No* | AWS Secrets Manager ARN for DB credentials |
-| `RDS_DB_HOST` | No* | Database hostname |
-| `RDS_DB_PORT` | No | Database port (default: 5432 for PostgreSQL, 3306 for MySQL) |
-| `RDS_DB_NAME` | No* | Database name |
-| `RDS_DB_USER` | No* | Database username |
-| `RDS_DB_PASSWORD` | No* | Database password |
-| `RDS_DB_ENGINE` | No* | `postgresql` or `mysql` |
-| `RDS_DB_SSL` | No | Enable SSL (default: true) |
-| `RDS_INSTANCE_IDENTIFIER` | No | RDS instance ID for read replica detection |
-| `RDS_WRITE_MODE` | No | `enabled`, `disabled`, or `auto` (default) |
-| `RDS_DEFAULT_LIMIT` | No | Default query row limit (default: 1000) |
-| `RDS_DEFAULT_TIMEOUT` | No | Default query timeout in ms (default: 30000) |
+| `DB_HOST` | Yes* | Database hostname |
+| `DB_PORT` | No | Database port (default: 5432 for PostgreSQL, 3306 for MySQL) |
+| `DB_NAME` | Yes* | Database name |
+| `DB_USER` | Yes* | Database username |
+| `DB_PASSWORD` | Yes* | Database password |
+| `DB_ENGINE` | Yes* | `postgresql` or `mysql` |
+| `DB_SSL` | No | Enable SSL (default: true) |
+| `DB_SECRET_ARN` | No | AWS Secrets Manager ARN (alternative to direct credentials) |
+| `DB_WRITE_MODE` | No | `disabled` (default), `enabled`, or `auto` |
+| `DB_IS_READ_REPLICA` | No | Set to `true` to block writes |
+| `DB_DEFAULT_LIMIT` | No | Default query row limit (default: 1000) |
+| `DB_DEFAULT_TIMEOUT` | No | Default query timeout in ms (default: 30000) |
 
-*Either `RDS_SECRET_ARN` OR the direct connection variables (`RDS_DB_HOST`, `RDS_DB_NAME`, `RDS_DB_USER`, `RDS_DB_PASSWORD`, `RDS_DB_ENGINE`) are required for database tools.
+*Required unless using `DB_SECRET_ARN`
 
-### AWS Authentication
+### AWS Configuration (Optional)
 
-The server uses the AWS SDK's default credential provider chain. Choose one method:
+AWS credentials are only needed if using:
+- `DB_SECRET_ARN` (Secrets Manager)
+- `db_list_instances` tool (RDS API)
 
-**Option 1: AWS Profile** (Recommended)
-```json
-{
-  "env": {
-    "AWS_REGION": "us-east-1",
-    "AWS_PROFILE": "your-profile-name"
-  }
-}
-```
-
-**Option 2: Temporary Credentials**
-```json
-{
-  "env": {
-    "AWS_REGION": "us-east-1",
-    "AWS_ACCESS_KEY_ID": "your-access-key",
-    "AWS_SECRET_ACCESS_KEY": "your-secret-key",
-    "AWS_SESSION_TOKEN": "your-session-token"
-  }
-}
-```
-
-**Option 3: AWS SSO**
-```bash
-# Login first
-aws sso login --profile your-sso-profile
-```
-```json
-{
-  "env": {
-    "AWS_REGION": "us-east-1",
-    "AWS_PROFILE": "your-sso-profile"
-  }
-}
-```
-
-**Option 4: IAM Role** - Automatic when running on EC2, ECS, or Lambda.
-
-### Database Credentials
-
-**Option 1: AWS Secrets Manager** (Recommended)
-```json
-{
-  "env": {
-    "RDS_SECRET_ARN": "arn:aws:secretsmanager:us-east-1:123456789012:secret:rds/mydb"
-  }
-}
-```
-
-**Option 2: Direct Credentials**
-```json
-{
-  "env": {
-    "RDS_DB_HOST": "mydb.xxx.rds.amazonaws.com",
-    "RDS_DB_PORT": "5432",
-    "RDS_DB_NAME": "mydb",
-    "RDS_DB_USER": "admin",
-    "RDS_DB_PASSWORD": "password",
-    "RDS_DB_ENGINE": "postgresql"
-  }
-}
-```
+| Variable | Description |
+|----------|-------------|
+| `AWS_REGION` | AWS region (required for AWS features) |
+| `AWS_PROFILE` | AWS credentials profile |
+| `AWS_ACCESS_KEY_ID` | AWS access key |
+| `AWS_SECRET_ACCESS_KEY` | AWS secret key |
+| `AWS_SESSION_TOKEN` | Session token (for temporary credentials) |
 
 ## Usage Examples
 
-Once configured, you can use natural language to interact with your RDS database:
+Once configured, you can use natural language to interact with your database:
 
-- "List all RDS instances in my account"
 - "Show me the database schema"
-- "Get all tables in the public schema"
-- "Show me sample data from the users table"
+- "List all tables"
+- "Get sample data from the users table"
 - "Run a query to find all orders from last week"
 - "Insert a new record into the settings table"
+- "Show me the columns in the products table"
 
 ## Available Tools
 
-### `rds_list_instances`
+### `db_list_instances`
 
-List RDS database instances in the AWS account.
+List RDS database instances (requires AWS credentials).
 
 | Parameter | Required | Description |
 |-----------|----------|-------------|
 | `identifier` | No | Filter by instance identifier |
 | `engine` | No | Filter by engine (postgres, mysql) |
 
-### `rds_test_connection`
+### `db_test_connection`
 
 Test database connection and return status, latency, and version.
 
@@ -217,7 +284,7 @@ Test database connection and return status, latency, and version.
 |-----------|----------|-------------|
 | (none) | - | Uses configured connection |
 
-### `rds_execute_query`
+### `db_execute_query`
 
 Execute read-only SQL queries.
 
@@ -227,7 +294,7 @@ Execute read-only SQL queries.
 | `limit` | No | Max rows (default: 1000, max: 10000) |
 | `timeout` | No | Query timeout in ms (default: 30000) |
 
-### `rds_execute_write`
+### `db_execute_write`
 
 Execute write operations (INSERT/UPDATE only).
 
@@ -238,7 +305,7 @@ Execute write operations (INSERT/UPDATE only).
 
 **Note**: DELETE, DROP, TRUNCATE, and ALTER are blocked. Fails gracefully on read replicas.
 
-### `rds_get_schema`
+### `db_get_schema`
 
 Get full database schema including tables, views, and columns.
 
@@ -246,7 +313,7 @@ Get full database schema including tables, views, and columns.
 |-----------|----------|-------------|
 | `schemaName` | No | Filter by schema (e.g., "public") |
 
-### `rds_get_tables`
+### `db_get_tables`
 
 List tables and views.
 
@@ -255,7 +322,7 @@ List tables and views.
 | `schemaName` | No | Filter by schema |
 | `type` | No | `table`, `view`, or `all` (default) |
 
-### `rds_get_columns`
+### `db_get_columns`
 
 Get column details for a specific table.
 
@@ -264,7 +331,7 @@ Get column details for a specific table.
 | `table` | Yes | Table name |
 | `schemaName` | No | Schema name |
 
-### `rds_sample_data`
+### `db_sample_data`
 
 Get sample rows from a table.
 
@@ -280,15 +347,15 @@ The server includes multiple safety mechanisms:
 
 | Mode | Behavior |
 |------|----------|
-| `auto` (default) | Allows INSERT/UPDATE except on read replicas |
-| `disabled` | Blocks all write operations |
+| `disabled` (default) | Blocks all write operations |
 | `enabled` | Allows INSERT/UPDATE on any instance |
+| `auto` | Allows INSERT/UPDATE except on read replicas |
 
 **Always blocked**: DELETE, DROP, TRUNCATE, ALTER, CREATE, GRANT, REVOKE
 
 Read replica detection works via:
-1. `RDS_IS_READ_REPLICA=true` environment variable
-2. Automatic detection via RDS API (requires `RDS_INSTANCE_IDENTIFIER`)
+1. `DB_IS_READ_REPLICA=true` environment variable
+2. Automatic detection via RDS API (requires `DB_RDS_INSTANCE_IDENTIFIER` and AWS credentials)
 
 ## Development
 
@@ -300,8 +367,7 @@ npm run dev
 npm run build
 
 # Test with MCP Inspector
-AWS_REGION=us-east-1 AWS_PROFILE=your-profile \
-  npx @modelcontextprotocol/inspector node build/index.js
+npx @modelcontextprotocol/inspector node build/index.js
 ```
 
 ## License

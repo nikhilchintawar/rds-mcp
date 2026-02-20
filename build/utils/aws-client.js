@@ -1,5 +1,5 @@
 /**
- * AWS SDK Client Management
+ * AWS SDK Client Management (Optional - only for Secrets Manager / RDS API)
  *
  * Supports authentication via:
  * 1. Environment variables (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_SESSION_TOKEN)
@@ -14,21 +14,25 @@ import { getConfig } from './config.js';
 // Singleton clients
 let rdsClient = null;
 let secretsClient = null;
+function getAwsRegion() {
+    const config = getConfig();
+    if (!config.awsRegion) {
+        throw new Error('AWS_REGION is required when using AWS features (Secrets Manager or RDS API). ' +
+            'Set AWS_REGION environment variable or use direct database credentials instead.');
+    }
+    return config.awsRegion;
+}
 export function getRDSClient() {
     if (!rdsClient) {
-        const config = getConfig();
-        rdsClient = new RDSClient({
-            region: config.awsRegion,
-        });
+        const region = getAwsRegion();
+        rdsClient = new RDSClient({ region });
     }
     return rdsClient;
 }
 export function getSecretsManagerClient() {
     if (!secretsClient) {
-        const config = getConfig();
-        secretsClient = new SecretsManagerClient({
-            region: config.awsRegion,
-        });
+        const region = getAwsRegion();
+        secretsClient = new SecretsManagerClient({ region });
     }
     return secretsClient;
 }
@@ -77,8 +81,8 @@ export async function getDatabaseConfig() {
     }
     // Fall back to environment variables
     if (!config.dbHost || !config.dbUser || !config.dbPassword || !config.dbName || !config.dbEngine) {
-        throw new Error('Database connection requires either RDS_SECRET_ARN or ' +
-            'RDS_DB_HOST, RDS_DB_USER, RDS_DB_PASSWORD, RDS_DB_NAME, and RDS_DB_ENGINE');
+        throw new Error('Database connection requires either DB_SECRET_ARN or ' +
+            'DB_HOST, DB_USER, DB_PASSWORD, DB_NAME, and DB_ENGINE');
     }
     return {
         engine: config.dbEngine,

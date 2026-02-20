@@ -1,26 +1,24 @@
 /**
- * Configuration management for RDS MCP Server
+ * Configuration management for DB MCP Server
  */
 let cachedConfig = null;
 export function getConfig() {
     if (cachedConfig) {
         return cachedConfig;
     }
+    // AWS region - only required if using Secrets Manager or RDS API
     const awsRegion = process.env.AWS_REGION || process.env.AWS_DEFAULT_REGION;
-    if (!awsRegion) {
-        throw new Error('AWS_REGION or AWS_DEFAULT_REGION environment variable is required');
-    }
     // Parse write mode from environment
-    const writeModeEnv = process.env.RDS_WRITE_MODE?.toLowerCase();
-    let writeMode = 'auto'; // Default to auto (detect read replica)
+    const writeModeEnv = process.env.DB_WRITE_MODE?.toLowerCase();
+    let writeMode = 'disabled'; // Default to disabled for safety
     if (writeModeEnv === 'enabled') {
         writeMode = 'enabled';
     }
-    else if (writeModeEnv === 'disabled') {
-        writeMode = 'disabled';
+    else if (writeModeEnv === 'auto') {
+        writeMode = 'auto';
     }
     // Parse database engine
-    const engineEnv = process.env.RDS_DB_ENGINE?.toLowerCase();
+    const engineEnv = process.env.DB_ENGINE?.toLowerCase();
     let dbEngine;
     if (engineEnv === 'postgresql' || engineEnv === 'postgres') {
         dbEngine = 'postgresql';
@@ -29,26 +27,27 @@ export function getConfig() {
         dbEngine = 'mysql';
     }
     cachedConfig = {
+        // AWS (optional)
         awsRegion,
         // Direct database connection
-        dbHost: process.env.RDS_DB_HOST,
-        dbPort: process.env.RDS_DB_PORT ? parseInt(process.env.RDS_DB_PORT, 10) : undefined,
-        dbName: process.env.RDS_DB_NAME,
-        dbUser: process.env.RDS_DB_USER,
-        dbPassword: process.env.RDS_DB_PASSWORD,
+        dbHost: process.env.DB_HOST,
+        dbPort: process.env.DB_PORT ? parseInt(process.env.DB_PORT, 10) : undefined,
+        dbName: process.env.DB_NAME,
+        dbUser: process.env.DB_USER,
+        dbPassword: process.env.DB_PASSWORD,
         dbEngine,
-        dbSsl: process.env.RDS_DB_SSL !== 'false', // Default to true
+        dbSsl: process.env.DB_SSL !== 'false', // Default to true
         // Secrets Manager
-        secretArn: process.env.RDS_SECRET_ARN,
-        // RDS Instance
-        rdsInstanceIdentifier: process.env.RDS_INSTANCE_IDENTIFIER,
+        secretArn: process.env.DB_SECRET_ARN,
+        // RDS Instance (optional)
+        rdsInstanceIdentifier: process.env.DB_RDS_INSTANCE_IDENTIFIER,
         // Query defaults
-        defaultLimit: parseInt(process.env.RDS_DEFAULT_LIMIT || '1000', 10),
-        defaultTimeout: parseInt(process.env.RDS_DEFAULT_TIMEOUT || '30000', 10),
+        defaultLimit: parseInt(process.env.DB_DEFAULT_LIMIT || '1000', 10),
+        defaultTimeout: parseInt(process.env.DB_DEFAULT_TIMEOUT || '30000', 10),
         // Write protection
         writeMode,
         // Read replica flag (can be explicitly set)
-        isReadReplica: process.env.RDS_IS_READ_REPLICA === 'true' ? true : undefined,
+        isReadReplica: process.env.DB_IS_READ_REPLICA === 'true' ? true : undefined,
     };
     return cachedConfig;
 }
@@ -59,6 +58,10 @@ export function hasDirectConnection() {
 export function hasSecretArn() {
     const config = getConfig();
     return !!config.secretArn;
+}
+export function requiresAws() {
+    const config = getConfig();
+    return !!(config.secretArn || config.rdsInstanceIdentifier);
 }
 export function clearConfigCache() {
     cachedConfig = null;

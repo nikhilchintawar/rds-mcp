@@ -1,5 +1,5 @@
 /**
- * AWS SDK Client Management
+ * AWS SDK Client Management (Optional - only for Secrets Manager / RDS API)
  *
  * Supports authentication via:
  * 1. Environment variables (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_SESSION_TOKEN)

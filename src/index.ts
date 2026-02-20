@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 
 /**
- * RDS MCP Server
+ * DB MCP Server
  *
- * MCP Server for AWS RDS database operations:
+ * MCP Server for database operations:
  * - Query execution (read-only by default)
  * - Schema introspection
- * - Instance management
  * - Write operations (INSERT/UPDATE only, no DELETE)
  *
  * Supports PostgreSQL and MySQL databases.
+ * Works with local databases, SSH tunnels, RDS, RDS Proxy, and any compatible database.
  */
 
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -25,14 +25,14 @@ import { getColumns, getColumnsSchema } from './tools/get-columns.js';
 import { getSampleData, sampleDataSchema } from './tools/sample-data.js';
 
 const server = new McpServer({
-  name: 'rds-mcp',
+  name: 'db-mcp',
   version: '1.0.0',
 });
 
-// Register rds_list_instances tool
+// Register db_list_instances tool (requires AWS credentials)
 server.tool(
-  'rds_list_instances',
-  'List RDS database instances in the AWS account. Use this to discover available databases, their endpoints, and status.',
+  'db_list_instances',
+  'List RDS database instances in the AWS account. Requires AWS credentials. Use this to discover available databases, their endpoints, and status.',
   listInstancesSchema.shape,
   async (args) => {
     try {
@@ -59,9 +59,9 @@ server.tool(
   }
 );
 
-// Register rds_test_connection tool
+// Register db_test_connection tool
 server.tool(
-  'rds_test_connection',
+  'db_test_connection',
   'Test the database connection and return connection status, latency, and database version.',
   testConnectionSchema.shape,
   async (args) => {
@@ -89,9 +89,9 @@ server.tool(
   }
 );
 
-// Register rds_execute_query tool
+// Register db_execute_query tool
 server.tool(
-  'rds_execute_query',
+  'db_execute_query',
   'Execute a read-only SQL query (SELECT, SHOW, DESCRIBE, EXPLAIN). Returns columns, rows, and execution metadata.',
   executeQuerySchema.shape,
   async (args) => {
@@ -119,9 +119,9 @@ server.tool(
   }
 );
 
-// Register rds_execute_write tool
+// Register db_execute_write tool
 server.tool(
-  'rds_execute_write',
+  'db_execute_write',
   'Execute a write SQL query (INSERT or UPDATE only). DELETE is not allowed. Fails gracefully on read replicas.',
   executeWriteSchema.shape,
   async (args) => {
@@ -149,9 +149,9 @@ server.tool(
   }
 );
 
-// Register rds_get_schema tool
+// Register db_get_schema tool
 server.tool(
-  'rds_get_schema',
+  'db_get_schema',
   'Get the full database schema including all tables, views, and their columns with data types and constraints.',
   getSchemaSchema.shape,
   async (args) => {
@@ -179,9 +179,9 @@ server.tool(
   }
 );
 
-// Register rds_get_tables tool
+// Register db_get_tables tool
 server.tool(
-  'rds_get_tables',
+  'db_get_tables',
   'List all tables and views in the database. Can filter by schema name and object type.',
   getTablesSchema.shape,
   async (args) => {
@@ -209,9 +209,9 @@ server.tool(
   }
 );
 
-// Register rds_get_columns tool
+// Register db_get_columns tool
 server.tool(
-  'rds_get_columns',
+  'db_get_columns',
   'Get column details for a specific table including data types, nullable flags, and key constraints.',
   getColumnsSchema.shape,
   async (args) => {
@@ -239,9 +239,9 @@ server.tool(
   }
 );
 
-// Register rds_sample_data tool
+// Register db_sample_data tool
 server.tool(
-  'rds_sample_data',
+  'db_sample_data',
   'Get sample rows from a table to understand its data structure and content.',
   sampleDataSchema.shape,
   async (args) => {
@@ -273,7 +273,7 @@ server.tool(
 async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  console.error('RDS MCP server started');
+  console.error('DB MCP server started');
 }
 
 main().catch((error) => {

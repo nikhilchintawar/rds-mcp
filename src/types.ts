@@ -1,5 +1,5 @@
 /**
- * RDS MCP Server Types
+ * DB MCP Server Types
  */
 
 // Database engine types supported

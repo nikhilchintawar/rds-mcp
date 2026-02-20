@@ -1,9 +1,9 @@
 /**
- * Configuration management for RDS MCP Server
+ * Configuration management for DB MCP Server
  */
 import type { DatabaseEngine, WriteMode } from '../types.js';
 export interface Config {
-    awsRegion: string;
+    awsRegion?: string;
     dbHost?: string;
     dbPort?: number;
     dbName?: string;
@@ -21,5 +21,6 @@ export interface Config {
 export declare function getConfig(): Config;
 export declare function hasDirectConnection(): boolean;
 export declare function hasSecretArn(): boolean;
+export declare function requiresAws(): boolean;
 export declare function clearConfigCache(): void;
 //# sourceMappingURL=config.d.ts.map

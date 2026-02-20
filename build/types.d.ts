@@ -1,5 +1,5 @@
 /**
- * RDS MCP Server Types
+ * DB MCP Server Types
  */
 export type DatabaseEngine = 'postgresql' | 'mysql';
 export interface DatabaseConnectionConfig {
