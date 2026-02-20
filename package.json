@@ -1,0 +1,52 @@
+{
+  "name": "rds-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for AWS RDS database operations - query execution, schema introspection, and data management",
+  "type": "module",
+  "main": "./build/index.js",
+  "bin": {
+    "rds-mcp": "./build/index.js"
+  },
+  "scripts": {
+    "build": "tsc && chmod 755 build/index.js",
+    "dev": "tsc --watch",
+    "start": "node build/index.js"
+  },
+  "files": [
+    "build"
+  ],
+  "keywords": [
+    "mcp",
+    "rds",
+    "aws",
+    "database",
+    "postgresql",
+    "mysql",
+    "model-context-protocol",
+    "claude",
+    "anthropic"
+  ],
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nikhilchintawar/rds-mcp.git"
+  },
+  "homepage": "https://github.com/nikhilchintawar/rds-mcp#readme",
+  "dependencies": {
+    "@aws-sdk/client-rds": "^3.700.0",
+    "@aws-sdk/client-secrets-manager": "^3.700.0",
+    "@modelcontextprotocol/sdk": "^1.26.0",
+    "mysql2": "^3.11.0",
+    "pg": "^8.13.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/pg": "^8.11.10",
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
